@@ -18,6 +18,7 @@ public:
     public:
         enum class Dir{right, down, left, up};
         enum class Turn{left = -1, straight = 0, right = 1};
+        Dir dir_;
         std::deque<Point> body_;   // front = tail, back = head
 
 
@@ -39,8 +40,6 @@ public:
         }
 
     private:
-        Dir dir_;
-        
         Dir turned(Dir d, Turn t){
             return static_cast<Dir>((static_cast<int>(d) + static_cast<int>(t) + 4) % 4);
         }
@@ -52,6 +51,7 @@ public:
                 case Dir::left: return {-1, 0};
                 case Dir::up: return {0, -1};
             }
+            return {0, 0};
         }
         bool valid_move(){return true;}
     };
@@ -72,7 +72,7 @@ public:
     Map map_;
     Snake snake_;
     GameState(int width, int height):
-        map_(width, height, 1), snake_(Snake::Dir::right, {{1, 1}, {2, 1}}){}
+        map_(width, height, 1), snake_(Snake::Dir::right, {{1, 1}, {2, 1}, {3, 1}}){}
  
  
     void draw(){
@@ -98,17 +98,3 @@ public:
 
     }
 };
-
-
-int main(){
-
-    GameState game(10, 10);
-    game.draw();
-    game.snake_.move(GameState::Snake::Turn::straight, false);
-    game.snake_.move(GameState::Snake::Turn::right, false);
-    game.snake_.move(GameState::Snake::Turn::straight, true);
-    game.snake_.move(GameState::Snake::Turn::straight, true);
-    game.draw();
-    return 0;
-}
-
