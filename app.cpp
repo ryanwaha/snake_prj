@@ -62,27 +62,31 @@ int main(){
     bool go = true;
 
     Canva cnv(game, gc.mapx, gc.mapy, gc.cell_sz);
+    GameState::Snake::Turn turn = GameState::Snake::Turn::straight;
 
     while (!WindowShouldClose() && go) {
         timer += GetFrameTime();
-        int key = GetKeyPressed();
+        int key = get_KB_Input();
+        //========controller
+        switch(key)
+        {
+        case KEY_A:
+        case KEY_LEFT:
+            turn = GameState::Snake::Turn::left;
+            break;
+        case KEY_D:
+        case KEY_RIGHT:
+            turn = GameState::Snake::Turn::right;
+            break;
+        }
 
-        if(key!=0) current_input = key;//get input per frame, erase it after update direction -> better input
-
+        //========controller
         while (timer >= interval){
             timer -= interval;
-
-            GameState::Snake::Turn turn = GameState::Snake::Turn::straight;
-            if (current_input == KEY_A || current_input == KEY_LEFT){
-                turn = GameState::Snake::Turn::left;
-                current_input = 0;
-            }
-            if (current_input == KEY_D || current_input == KEY_RIGHT){
-                turn = GameState::Snake::Turn::right;
-                current_input = 0;
-            }
             // todo: input buffer, otherwise will have to **HOLD THE INPUT** during the entire tick
+          
             if (!game.update(turn)) go = false;
+            turn = GameState::Snake::Turn::straight;
         }
 
         BeginDrawing();
