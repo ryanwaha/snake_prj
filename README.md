@@ -14,14 +14,18 @@ HOW TO USE THIS TEMPLATE:
 ## TODO:
 
 - feat: 
-  - die
-  - map objects: food, wall, ... should be placed in dedicated layers
-  - better tick mechnism: handle it cleaner than the current inverval-- approach, while allowing the boost effect to be implemented cleaner
+  - [X] die
+  - [ ] map objects: food, wall, ... should be placed in dedicated layers
+  - [ ] better tick mechnism: handle it cleaner than the current inverval-- approach, while allowing the boost effect to be implemented cleaner
 - clean up: 
-  - organize the chaotic variable naming (x, y, w, h, row, col, ...)
-  - make modifying args eaiser
+  - [ ] organize the chaotic variable naming (x, y, w, h, row, col, ...)
+  - [ ] make modifying args eaiser
 - refactor
-  - decide where every class, struct, function should go **discussion required**
+  - [ ] decide where every class, struct, function should go **discussion required**
 - platform:
-  - better input(input buffer)
-  - move functions about draw to here
+  - [ ] better input(input buffer)
+  - [ ] move functions about draw to here
+- check
+  - [ ] valid snake body
+- major
+  - [ ] proper error handling

@@ -53,16 +53,17 @@ struct Canva{
 int main(){
     GameConfig gc(10,10, 30);
 
-
     GameState game(gc.mapx, gc.mapy);
 
     float timer = 0.0f;
     float interval = 0.2f;
     int current_input;
 
+    bool go = true;
+
     Canva cnv(game, gc.mapx, gc.mapy, gc.cell_sz);
 
-    while (!WindowShouldClose()) {
+    while (!WindowShouldClose() && go) {
         timer += GetFrameTime();
         int key = GetKeyPressed();
 
@@ -81,7 +82,7 @@ int main(){
                 current_input = 0;
             }
             // todo: input buffer, otherwise will have to **HOLD THE INPUT** during the entire tick
-            game.snake_.move(turn);
+            if (!game.update(turn)) go = false;
         }
 
         BeginDrawing();
@@ -90,7 +91,7 @@ int main(){
         cnv.draw();
         EndDrawing();
     }
-
+    WaitTime(3.0);
     CloseWindow();
-    return 0;
+    return 0; 
 }
