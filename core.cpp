@@ -28,12 +28,9 @@ public:
         }
 
         // (tail) -=======> (head)
-        void move(Turn t, bool grow = false){
-            
+        Point new_head(Turn t){
             dir_ = turned(dir_, t);
-            Point new_head = body_.back() + delta(dir_);      
-            body_.push_back(new_head);
-            if (!grow) body_.pop_front();  
+            return body_.back() + delta(dir_);      
         }
 
     private:
@@ -68,59 +65,45 @@ public:
     Map map_;
     Snake snake_;
     GameState(int width, int height):
-        map_(width, height, 1), snake_(Snake::Dir::right, {{1, 1}, {2, 1}, {3, 1}, {4, 1}, {5, 1}, {5, 2}, {5, 3}, {5, 4}}){}
+        map_(width, height, 3), snake_(Snake::Dir::right, {{1, 1}, {2, 1}, {3, 1}, {4, 1}, {5, 1}, {6, 1}}){
+            map_.at(0, 5, 5) = 1;
+            map_.at(1, 10, 10) = 1;
+            //map_.at(2, 15, 15) = 1;
+        }
     
     bool update(Snake::Turn t){
-        snake_.move(t);
-        if (!good_move()) return false;
+        if (!move(t)) return false;
 
         return true;
     }
 
 private:
     bool in_range(Point p){
-        return (p.x > 0 && p.x < map_.width && p.y > 0 && p.y < map_.height);
+        return (p.x >= 0 && p.x < map_.width && p.y >= 0 && p.y < map_.height);
     }
 
     bool collided(Point p){
+        return map_.at(1, p.x, p.y);
+    }
+    bool ate(Point p){
+        if (map_.at(0, p.x, p.y)){
+            //map_.at(0, p.x, p.y) = 0; //TODO: random apple
+            return true;
+        }
         return false;
     }
 
-    bool good_move(){
-        Point head = snake_.body_.back();
-
+    bool move(Snake::Turn t){
+        Point head = snake_.new_head(t);
         if (!in_range(head)) return false;
-        int temp = 0;
-        for (const Point& p: snake_.body_)
-            if (head == p) temp++;
-        if (temp > 1) return false; // head itself will be counted
-        if (collided(head)) return false;
+        for (const Point& p: snake_.body_) if (head == p) return false;
+        snake_.body_.push_back(head);
 
+        if (!ate(head)) {
+            snake_.body_.pop_front();  
+        }
+
+        if (collided(head)) return false;
         return true;
     }
-
-
-    
- 
-    // keep for minimal viable back up  
-    //void draw(){
-    //   int w = map_.width;
-    //   int h = map_.height; 
-    //   std::vector<std::vector<char>> buff;
-    //   for (int j = 0; j < h; j++) std::cout << "#";
-    //   std::cout << "\n";
-    //   for (int i = 0; i < w; i++){
-    //        std::cout << "#";   
-    //       for (int j = 0; j < h; j++){
-    //           char c = '.';
-    //           if (map_.at(0, i, j) == 1) c = '@';  
-    //           for (const Point& p : snake_.body_)
-    //                   if (p == Point{i, j}) c = 'O';
-    //               if (snake_.body_.back() == Point{i, j}) c = '%';
-    //            std::cout << c;
-    //       }
-    //       std::cout << "#\n";
-    //   }
-    //    for (int j = 0; j < h; j++) std::cout << "#"; 
-    //}
 };

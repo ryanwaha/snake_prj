@@ -16,7 +16,7 @@ HOW TO USE THIS TEMPLATE:
 - feat: 
   - [X] die
   - [ ] map objects: food, wall, ... should be placed in dedicated layers
-  - [ ] better tick mechnism: handle it cleaner than the current inverval-- approach, while allowing the boost effect to be implemented cleaner
+  - [X] better tick mechnism: handle it cleaner than the current inverval-- approach, while allowing the boost effect to be implemented cleaner
 - clean up: 
   - [ ] organize the chaotic variable naming (x, y, w, h, row, col, ...)
   - [ ] make modifying args eaiser
