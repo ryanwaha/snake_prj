@@ -1,5 +1,6 @@
 #include "core.cpp"
 #include "raylib.h"
+#include "platform.cpp"
 
 struct GameConfig{
     int mapx, mapy;
@@ -56,18 +57,29 @@ int main(){
     GameState game(gc.mapx, gc.mapy);
 
     float timer = 0.0f;
-    float interval = 1.0f;
+    float interval = 0.2f;
+    int current_input;
 
     Canva cnv(game, gc.mapx, gc.mapy, gc.cell_sz);
 
     while (!WindowShouldClose()) {
         timer += GetFrameTime();
+        int key = GetKeyPressed();
+
+        if(key!=0) current_input = key;//get input per frame, erase it after update direction -> better input
+
         while (timer >= interval){
             timer -= interval;
 
             GameState::Snake::Turn turn = GameState::Snake::Turn::straight;
-            if (IsKeyDown(KEY_LEFT)) turn = GameState::Snake::Turn::left;
-            if (IsKeyDown(KEY_RIGHT)) turn = GameState::Snake::Turn::right; 
+            if (current_input == KEY_A || current_input == KEY_LEFT){
+                turn = GameState::Snake::Turn::left;
+                current_input = 0;
+            }
+            if (current_input == KEY_D || current_input == KEY_RIGHT){
+                turn = GameState::Snake::Turn::right;
+                current_input = 0;
+            }
             // todo: input buffer, otherwise will have to **HOLD THE INPUT** during the entire tick
             game.snake_.move(turn);
         }

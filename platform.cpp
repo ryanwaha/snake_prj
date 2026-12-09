@@ -1,9 +1,8 @@
 #include<iostream>
-using namespace std;
+#include<queue>
+#include<vector>
+#include <stdexcept>
 
-
-signed main(){
-
-
-    return 0;
-}
+struct platform{
+    
+};

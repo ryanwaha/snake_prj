@@ -22,3 +22,6 @@ HOW TO USE THIS TEMPLATE:
   - make modifying args eaiser
 - refactor
   - decide where every class, struct, function should go **discussion required**
+- platform:
+  - better input(input buffer)
+  - move functions about draw to here
