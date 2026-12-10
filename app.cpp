@@ -13,7 +13,7 @@ struct Canva{
     int csz;
     GameState& gs;
     int x, y;
-    Color block_color[2] = {BLACK,GRAY};
+    Color block_color[2] = {WHITE,GRAY};
 
 
     Canva(GameState& gss, int mx, int my, int cszz, int fps):

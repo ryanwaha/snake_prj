@@ -2,6 +2,8 @@
 #include<deque>
 #include<vector>
 #include <stdexcept>
+#include <cstdlib>
+
 
 struct Point{
     int x = 0;
@@ -23,9 +25,10 @@ public:
 
 
         Snake(Dir d, std::deque<Point> body) : dir_(d), body_(std::move(body)) {
-            if (body_.size() < 2)
-                throw std::invalid_argument("snake needs at least 2 segments");
+            if (body_.size() < 2) throw std::invalid_argument("snake needs at least 2 segments");
+            if (!check_integrity(body_)) throw std::invalid_argument("snake must not be inconti or overlapped");
         }
+
 
         // (tail) -=======> (head)
         Point new_head(Turn t){
@@ -41,11 +44,26 @@ public:
         Point delta(Dir d){
             switch (d){
                 case Dir::right: return {1, 0};
-                case Dir::down: return {0, 1};
-                case Dir::left: return {-1, 0};
-                case Dir::up: return {0, -1};
+                case Dir::down:  return {0, 1};
+                case Dir::left:  return {-1, 0};
+                case Dir::up:    return {0, -1};
             }
             return {0, 0};
+        }
+        bool check_integrity(std::deque<Point> d){
+            auto it = d.cbegin();
+            auto end = d.cend() - 1;
+            while (it != end){
+                Point p = *it;
+                Point q = *++it;
+            
+                int dx = p.x - q.x;
+                int dy = p.y - q.y;
+                        
+                if (!(dy == 0 && (dx == 1 || dx == -1)) && !(dx == 0 && (dy == 1 || dy == -1))) 
+                    return false;
+            }
+            return true;
         }
     };
     
@@ -64,8 +82,10 @@ public:
 
     Map map_;
     Snake snake_;
-    GameState(int width, int height):
-        map_(width, height, 3), snake_(Snake::Dir::right, {{1, 1}, {2, 1}, {3, 1}, {4, 1}, {5, 1}, {6, 1}}){
+    GameState(int width, int height,
+            Snake::Dir d = Snake::Dir::right,
+            std::deque<Point> init = {{1, 1}, {2, 1}, {3, 1}, {4, 1}, {5, 1}, {5, 2}}):
+        map_(width, height, 3), snake_(d, init){
             map_.at(0, 5, 5) = 1;
             map_.at(1, 10, 10) = 1;
             //map_.at(2, 15, 15) = 1;
@@ -73,7 +93,6 @@ public:
     
     bool update(Snake::Turn t){
         if (!move(t)) return false;
-
         return true;
     }
 
@@ -87,7 +106,7 @@ private:
     }
     bool ate(Point p){
         if (map_.at(0, p.x, p.y)){
-            //map_.at(0, p.x, p.y) = 0; //TODO: random apple
+            map_.at(0, p.x, p.y) = 0; //TODO: random apple
             return true;
         }
         return false;
