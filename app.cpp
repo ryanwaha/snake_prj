@@ -11,15 +11,15 @@ struct GameConfig{
 
 struct Canva{
     int csz;
-    const GameState& gs;
+    GameState& gs;
     int x, y;
-    Color block_color[2] = {BLACK,GRAY};
+    Color block_color[2] = {WHITE,GRAY};
 
 
-    Canva(const GameState& gss, int mx, int my, int cszz):
+    Canva(GameState& gss, int mx, int my, int cszz, int fps):
         csz(cszz), gs(gss), x(mx), y(my){
         InitWindow(x * csz, y * csz, "Snake");
-        SetTargetFPS(120);
+        SetTargetFPS(fps);
     }
 
     void draw(){
@@ -43,7 +43,17 @@ struct Canva{
         }
         int dx = gs.snake_.body_.back().x * csz + 3;
         int dy = gs.snake_.body_.back().y * csz + 3;
-        DrawRectangle(dx, dy, sz, sz, RED);
+        DrawRectangle(dx, dy, sz, sz, GREEN);
+
+        for (int i = 0; i < gs.map_.width; i++){
+            for (int j = 0; j < gs.map_.height; j++){
+                int dx = i * csz + 3;
+                int dy = j * csz + 3;
+                if (gs.map_.at(0, i, j)) DrawRectangle(dx, dy, sz, sz, RED);
+                if (gs.map_.at(1, i, j)) DrawRectangle(dx, dy, sz, sz, YELLOW);
+                // if (gs.map_.at(2, i, j)) DrawRectangle(dx, dy, sz, sz, PURPLE);
+            }
+        }
     }
 };
 
@@ -51,16 +61,18 @@ struct Canva{
 
     
 int main(){
-    GameConfig gc(10,10, 30);
-
+    GameConfig gc(20,20, 30);
 
     GameState game(gc.mapx, gc.mapy);
 
-    float timer = 0.0f;
-    float interval = 0.2f;
-    int current_input;
 
-    Canva cnv(game, gc.mapx, gc.mapy, gc.cell_sz);
+    int fps = 120;
+    float d_tps = 2.1f;
+    float tps = d_tps;
+    float interval = 1.0f / tps;
+    float timer = 0.0f;
+
+    Canva cnv(game, gc.mapx, gc.mapy, gc.cell_sz, fps);
     GameState::Snake::Turn turn = GameState::Snake::Turn::straight;
 
     while (!WindowShouldClose()) {
@@ -78,22 +90,26 @@ int main(){
             turn = GameState::Snake::Turn::right;
             break;
         }
+        
 
+        tps = IsKeyDown(KEY_SPACE) ? 10.0f : d_tps; 
+        
         //========controller
+        interval = 1.0f / tps;
         while (timer >= interval){
             timer -= interval;
-            // todo: input buffer, otherwise will have to **HOLD THE INPUT** during the entire tick
-            game.snake_.move(turn);
+          
+            if (!game.update(turn)) goto exit; // quit instantly without drawing an extra frame
             turn = GameState::Snake::Turn::straight;
         }
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
-        
         cnv.draw();
         EndDrawing();
     }
-
+    exit:
+    WaitTime(1.0);
     CloseWindow();
-    return 0;
+    return 0; 
 }

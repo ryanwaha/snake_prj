@@ -14,14 +14,19 @@ HOW TO USE THIS TEMPLATE:
 ## TODO:
 
 - feat: 
-  - die
-  - map objects: food, wall, ... should be placed in dedicated layers
-  - better tick mechnism: handle it cleaner than the current inverval-- approach, while allowing the boost effect to be implemented cleaner
+  - [X] die
+  - [X] map objects: food, wall, ... should be placed in dedicated layers
+  - [X] better tick mechnism: handle it cleaner than the current inverval-- approach, while allowing the boost effect to be implemented cleaner
+  - [ ] random placing and `GameState::snake_clear()`: check for colliison in the entire layer(bool)
 - clean up: 
-  - organize the chaotic variable naming (x, y, w, h, row, col, ...)
-  - make modifying args eaiser
+  - [ ] organize the chaotic variable naming (x, y, w, h, row, col, ...)
+  - [ ] make modifying args eaiser
 - refactor
-  - decide where every class, struct, function should go **discussion required**
+  - [ ] decide where every class, struct, function should go **discussion required**
 - platform:
-  - better input(input buffer)
-  - move functions about draw to here
+  - [X] better input(input buffer)
+  - [ ] move functions about draw to here
+- check
+  - [X] valid snake body
+- major
+  - [ ] proper error handling
