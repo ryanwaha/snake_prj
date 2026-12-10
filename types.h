@@ -7,7 +7,7 @@ struct Point{
     Point operator+(const Point &rhs){
         return {x+rhs.x,y+rhs.y};
     }
-    Point operator==(const Point &rhs){
+    bool operator==(const Point &rhs){
         return {x==rhs.x && y==rhs.y};
     }
 };
@@ -28,3 +28,11 @@ Point getTurnPoint(Dir dir_){
     default: return {0,0};
     }
 }
+
+struct GameConfig{
+    int mapx, mapy;
+    int cell_sz;
+    int fps;
+
+    GameConfig(int mx, int my, int csz, int fpss):mapx(mx),mapy(my),cell_sz(csz),fps(fpss){};
+};

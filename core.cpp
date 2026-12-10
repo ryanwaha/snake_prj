@@ -1,17 +1,10 @@
+#pragma once
 #include<iostream>
 #include<deque>
 #include<vector>
 #include <stdexcept>
 #include <random>
-
-
-struct Point{
-    int x = 0;
-    int y = 0;
-};
-
-Point operator+(Point a, Point b) { return {a.x + b.x, a.y + b.y}; }
-bool operator==(Point a, Point b) { return a.x == b.x && a.y == b.y; }
+#include "types.h"
 
 class GameState{
 public:
@@ -103,7 +96,7 @@ public:
     }
 
     bool snake_clear(int x, int y){
-        for (const Point& p: snake_.body_) if ({x, y}== p) return false;
+        for (const Point& p: snake_.body_) if (Point{x, y}== p) return false;
         return true;
     }
 
@@ -114,17 +107,17 @@ public:
         return {dist_x(rng), dist_y(rng)};
     }
 
-    void rand_place(int layer){
-        if (layer < 0 || static_cast<std::size_t>(layer) >= map_.layers.size())
-            throw std::out_of_range("map layer is out of range");
+    // void rand_place(int layer){
+    //     if (layer < 0 || static_cast<std::size_t>(layer) >= map_.layers.size())
+    //         throw std::out_of_range("map layer is out of range");
 
-        Point point = random_point();
-        if (!snake_clear(layer) || !map_.map_clear(point.x, point.y)) {
-            rand_place(layer);
-        }else{
-            map_.at(layer, point.x, point.y) = 1;
-        }
-    }
+    //     Point point = random_point();
+    //     if (!snake_clear(layer) || !map_.map_clear(point.x, point.y)) {
+    //         rand_place(layer);
+    //     }else{
+    //         map_.at(layer, point.x, point.y) = 1;
+    //     }
+    // }
     
 
 private:
@@ -132,29 +125,30 @@ private:
         return (p.x >= 0 && p.x < map_.width && p.y >= 0 && p.y < map_.height);
     }
 
-    bool collided(){
-        return !snake_clear(1);
-    }
-    bool ate(Point p){
-        if (!snake_clear(0)){
-            map_.at(0, p.x, p.y) = 0; //TODO: random apple
-            rand_place(0);
-            return true;
-        }
-        return false;
-    }
+    // bool collided(){
+    //     return !snake_clear(1);
+    // }
+    // bool ate(Point p){
+    //     if (!snake_clear(0)){
+    //         map_.at(0, p.x, p.y) = 0; //TODO: random apple
+    //         rand_place(0);
+    //         return true;
+    //     }
+    //     return false;
+    // }
 
     bool move(Snake::Turn t){
         Point head = snake_.new_head(t);
         if (!in_range(head)) return false;
         for (const Point& p: snake_.body_) if (head == p) return false;
         snake_.body_.push_back(head);
+        snake_.body_.pop_front();
+        // if (!ate(head)) {
+        //     snake_.body_.pop_front();  
+        // }
 
-        if (!ate(head)) {
-            snake_.body_.pop_front();  
-        }
-
-        if (collided()) return false;
+        // if (collided()) return false;
+        // return true;
         return true;
     }
 };
