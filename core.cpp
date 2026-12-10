@@ -2,7 +2,7 @@
 #include<deque>
 #include<vector>
 #include <stdexcept>
-#include <cstdlib>
+#include <random>
 
 
 struct Point{
@@ -68,15 +68,21 @@ public:
     };
     
     struct Map {
-        int width, height;
+        int width, height, layer;
         std::vector<std::vector<int>> layers;   // layers[layer][y * width + x]
     
         Map(int w, int h, int layerCount): 
-            width(w), height(h), 
+            width(w), height(h), layer(layerCount),
             layers(layerCount, std::vector<int>(w * h, 0)) {}
     
         int& at(int layer, int x, int y) {
             return layers[layer][y * width + x];
+        }
+        bool map_clear(int x, int y){
+            for (int i = 0; i < layer; i++){
+                if (at(i, x, y)) return false;
+            }
+            return true;
         }
     };
 
@@ -96,17 +102,43 @@ public:
         return true;
     }
 
+    bool snake_clear(int x, int y){
+        for (const Point& p: snake_.body_) if ({x, y}== p) return false;
+        return true;
+    }
+
+    Point random_point(){
+        static std::mt19937 rng{std::random_device{}()};
+        std::uniform_int_distribution<int> dist_x(0, map_.width - 1);
+        std::uniform_int_distribution<int> dist_y(0, map_.height - 1);
+        return {dist_x(rng), dist_y(rng)};
+    }
+
+    void rand_place(int layer){
+        if (layer < 0 || static_cast<std::size_t>(layer) >= map_.layers.size())
+            throw std::out_of_range("map layer is out of range");
+
+        Point point = random_point();
+        if (!snake_clear(layer) || !map_.map_clear(point.x, point.y)) {
+            rand_place(layer);
+        }else{
+            map_.at(layer, point.x, point.y) = 1;
+        }
+    }
+    
+
 private:
     bool in_range(Point p){
         return (p.x >= 0 && p.x < map_.width && p.y >= 0 && p.y < map_.height);
     }
 
-    bool collided(Point p){
-        return map_.at(1, p.x, p.y);
+    bool collided(){
+        return !snake_clear(1);
     }
     bool ate(Point p){
-        if (map_.at(0, p.x, p.y)){
+        if (!snake_clear(0)){
             map_.at(0, p.x, p.y) = 0; //TODO: random apple
+            rand_place(0);
             return true;
         }
         return false;
@@ -122,7 +154,7 @@ private:
             snake_.body_.pop_front();  
         }
 
-        if (collided(head)) return false;
+        if (collided()) return false;
         return true;
     }
 };
