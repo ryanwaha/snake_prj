@@ -4,30 +4,33 @@
 #include<vector>
 #include <stdexcept>
 #include <random>
+
 #include "types.h"
 
 class GameState{
-public:
-
+private:
     class Snake{
     public:
         enum class Dir{right, down, left, up};
-        enum class Turn{left = -1, straight = 0, right = 1};
         Dir dir_;
         std::deque<Point> body_;   // front = tail, back = head
 
 
         Snake(Dir d, std::deque<Point> body) : dir_(d), body_(std::move(body)) {
             if (body_.size() < 2) throw std::invalid_argument("snake needs at least 2 segments");
-            if (!check_integrity(body_)) throw std::invalid_argument("snake must not be inconti or overlapped");
         }
-
 
         // (tail) -=======> (head)
         Point new_head(Turn t){
             dir_ = turned(dir_, t);
-            return body_.back() + delta(dir_);      
+            return body_.back() + delta(dir_);
         }
+
+        bool on_snake(Point tar){
+            for (const Point& p: body_) if (tar == p) return true;
+            return false;
+        }
+
 
     private:
         Dir turned(Dir d, Turn t){
@@ -43,112 +46,82 @@ public:
             }
             return {0, 0};
         }
-        bool check_integrity(std::deque<Point> d){
-            auto it = d.cbegin();
-            auto end = d.cend() - 1;
-            while (it != end){
-                Point p = *it;
-                Point q = *++it;
-            
-                int dx = p.x - q.x;
-                int dy = p.y - q.y;
-                        
-                if (!(dy == 0 && (dx == 1 || dx == -1)) && !(dx == 0 && (dy == 1 || dy == -1))) 
-                    return false;
-            }
-            return true;
-        }
     };
     
+    bool in_range(Point p){
+        return (p.x >= 0 && p.x < map_.width && p.y >= 0 && p.y < map_.height);
+    }
+
+public:
     struct Map {
-        int width, height, layer;
+        /*
+        layer 0: snake: 1 for body, 2 for head 
+        layer 1: food
+        layer 2: wall
+        */
+
+        int width, height, layer_count;
         std::vector<std::vector<int>> layers;   // layers[layer][y * width + x]
     
-        Map(int w, int h, int layerCount): 
-            width(w), height(h), layer(layerCount),
+        Map(int w, int h, int layerCount = 3): 
+            width(w), height(h), layer_count(layerCount),
             layers(layerCount, std::vector<int>(w * h, 0)) {}
     
         int& at(int layer, int x, int y) {
             return layers[layer][y * width + x];
         }
-        bool map_clear(int x, int y){
-            for (int i = 0; i < layer; i++){
-                if (at(i, x, y)) return false;
-            }
+        bool clear_at(int x, int y){
+            for (const auto& l: layers) if (l[y * width + x]) return false;
             return true;
         }
+        void rand_place(int l, int v = 1){
+            std::vector<Point> empty;
+            for (int i = 0; i < width; i++){
+                for (int j = 0; j < height; j++){
+                    if (clear_at(i, j)) empty.push_back({i, j});
+                }
+            }
+        static std::mt19937 rng{std::random_device{}()};
+        std::uniform_int_distribution<int> dist(0, empty.size() - 1);
+        Point rand = empty[dist(rng)];
+        layers[l][rand.y * width + rand.x] = v;
+        }
+
     };
 
     Map map_;
     Snake snake_;
+    bool good = true;
     GameState(int width, int height,
             Snake::Dir d = Snake::Dir::right,
-            std::deque<Point> init = {{1, 1}, {2, 1}, {3, 1}, {4, 1}, {5, 1}, {5, 2}}):
-        map_(width, height, 3), snake_(d, init){
-            map_.at(0, 5, 5) = 1;
-            map_.at(1, 10, 10) = 1;
-            //map_.at(2, 15, 15) = 1;
+            std::deque<Point> init = {{1, 1}, {2, 1}, {3, 1}, {4, 1}, {5, 1}}):
+        map_(width, height), snake_(d, init){
+            draw_snake();
+            map_.at(1, 5, 5) = 1;
+            map_.at(2, 10, 10) = 1;
         }
-    
-    bool update(Snake::Turn t){
-        if (!move(t)) return false;
-        return true;
+    // main entry
+    void next(Turn t){
+        Point new_head = snake_.new_head(t);
+        if (snake_.on_snake(new_head))  {std::cout << "\nself collide\n"; good = false; return;}
+        if (!in_range(new_head))        {std::cout << "\nout of range\n"; good = false; return;}
+        if (map_.at(2, new_head.x, new_head.y)) {std::cout << "\nhit wall\n"; good = false; return;}
+        snake_.body_.push_back(new_head);
+
+        //ate food
+        if (map_.at(1, new_head.x, new_head.y)){    
+            map_.at(1, new_head.x, new_head.y) = 0;
+            map_.rand_place(1, 1); // KNOWN BUG: food can spawn under the new_head since it is not yet drew onto map_
+        }else{
+            snake_.body_.pop_front();   // pop tail only if food not eaten
+        }
+        draw_snake();
     }
 
-    bool snake_clear(int x, int y){
-        for (const Point& p: snake_.body_) if (Point{x, y}== p) return false;
-        return true;
-    }
-
-    Point random_point(){
-        static std::mt19937 rng{std::random_device{}()};
-        std::uniform_int_distribution<int> dist_x(0, map_.width - 1);
-        std::uniform_int_distribution<int> dist_y(0, map_.height - 1);
-        return {dist_x(rng), dist_y(rng)};
-    }
-
-    // void rand_place(int layer){
-    //     if (layer < 0 || static_cast<std::size_t>(layer) >= map_.layers.size())
-    //         throw std::out_of_range("map layer is out of range");
-
-    //     Point point = random_point();
-    //     if (!snake_clear(layer) || !map_.map_clear(point.x, point.y)) {
-    //         rand_place(layer);
-    //     }else{
-    //         map_.at(layer, point.x, point.y) = 1;
-    //     }
-    // }
-    
-
-private:
-    bool in_range(Point p){
-        return (p.x >= 0 && p.x < map_.width && p.y >= 0 && p.y < map_.height);
-    }
-
-    // bool collided(){
-    //     return !snake_clear(1);
-    // }
-    // bool ate(Point p){
-    //     if (!snake_clear(0)){
-    //         map_.at(0, p.x, p.y) = 0; //TODO: random apple
-    //         rand_place(0);
-    //         return true;
-    //     }
-    //     return false;
-    // }
-
-    bool move(Snake::Turn t){
-        Point head = snake_.new_head(t);
-        if (!in_range(head)) return false;
-        for (const Point& p: snake_.body_) if (head == p) return false;
-        snake_.body_.push_back(head);
-        snake_.body_.pop_front();
-        // if (!ate(head)) {
-        //     snake_.body_.pop_front();  
-        // }
-
-        // if (collided()) return false;
-        // return true;
-        return true;
+    void draw_snake(){
+        std::fill(map_.layers[0].begin(), map_.layers[0].end(), 0);
+        for (Point p: snake_.body_) map_.at(0, p.x, p.y) = 1;
+        Point head = snake_.body_.back();
+        map_.at(0, head.x, head.y) = 2;
     }
 };
