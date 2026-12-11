@@ -35,23 +35,14 @@ struct Canva{
     
         }
         int sz = csz - 6;
-        for (const Point& p: gs.snake_.body_){
-            int dx = p.x * csz + 3;
-            int dy = p.y * csz + 3;
-            
-            DrawRectangle(dx, dy, sz, sz, BLUE);
-        }
-        int dx = gs.snake_.body_.back().x * csz + 3;
-        int dy = gs.snake_.body_.back().y * csz + 3;
-        DrawRectangle(dx, dy, sz, sz, GREEN);
-
         for (int i = 0; i < gs.map_.width; i++){
             for (int j = 0; j < gs.map_.height; j++){
                 int dx = i * csz + 3;
                 int dy = j * csz + 3;
-                if (gs.map_.at(0, i, j)) DrawRectangle(dx, dy, sz, sz, RED);
-                if (gs.map_.at(1, i, j)) DrawRectangle(dx, dy, sz, sz, YELLOW);
-                // if (gs.map_.at(2, i, j)) DrawRectangle(dx, dy, sz, sz, PURPLE);
+                if (gs.map_.at(0, i, j) == 1) {DrawRectangle(dx, dy, sz, sz, BLUE); continue;}  // body
+                if (gs.map_.at(0, i, j) == 2) {DrawRectangle(dx, dy, sz, sz, GREEN); continue;} // head
+                if (gs.map_.at(1, i, j))      {DrawRectangle(dx, dy, sz, sz, RED); continue;}        // food
+                if (gs.map_.at(2, i, j))      {DrawRectangle(dx, dy, sz, sz, YELLOW); continue;}     // wall
             }
         }
     }
@@ -73,7 +64,7 @@ int main(){
     float timer = 0.0f;
 
     Canva cnv(game, gc.mapx, gc.mapy, gc.cell_sz, fps);
-    GameState::Snake::Turn turn = GameState::Snake::Turn::straight;
+    Turn turn = Turn::straight;
 
     while (!WindowShouldClose()) {
         timer += GetFrameTime();
@@ -83,11 +74,11 @@ int main(){
         {
         case KEY_A:
         case KEY_LEFT:
-            turn = GameState::Snake::Turn::left;
+            turn = Turn::left;
             break;
         case KEY_D:
         case KEY_RIGHT:
-            turn = GameState::Snake::Turn::right;
+            turn = Turn::right;
             break;
         }
         
@@ -99,8 +90,9 @@ int main(){
         while (timer >= interval){
             timer -= interval;
           
-            if (!game.update(turn)) goto exit; // quit instantly without drawing an extra frame
-            turn = GameState::Snake::Turn::straight;
+            game.next(turn);
+            if (!game.good) goto end;
+            turn = Turn::straight;
         }
 
         BeginDrawing();
@@ -108,7 +100,7 @@ int main(){
         cnv.draw();
         EndDrawing();
     }
-    exit:
+    end:
     WaitTime(1.0);
     CloseWindow();
     return 0; 
