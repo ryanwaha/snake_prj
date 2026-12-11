@@ -1,21 +1,11 @@
+#pragma once
 #include<iostream>
 #include<deque>
 #include<vector>
 #include <stdexcept>
 #include <random>
-#include <algorithm>
 
-
-struct Point{
-    int x = 0;
-    int y = 0;
-};
-
-Point operator+(Point a, Point b) { return {a.x + b.x, a.y + b.y}; }
-bool operator==(Point a, Point b) { return a.x == b.x && a.y == b.y; }
-bool operator!=(Point a, Point b) { return a.x != b.x || a.y != b.y; }
-
-enum class Turn{left = -1, straight = 0, right = 1};
+#include "types.h"
 
 class GameState{
 private:
@@ -86,13 +76,13 @@ public:
         }
         void rand_place(int l, int v = 1){
             std::vector<Point> empty;
-            for (int i = 0; i < width - 1; i++){
-                for (int j = 0; j < height - 1; j++){
+            for (int i = 0; i < width; i++){
+                for (int j = 0; j < height; j++){
                     if (clear_at(i, j)) empty.push_back({i, j});
                 }
             }
         static std::mt19937 rng{std::random_device{}()};
-        std::uniform_int_distribution<int> dist(0, empty.size());
+        std::uniform_int_distribution<int> dist(0, empty.size() - 1);
         Point rand = empty[dist(rng)];
         layers[l][rand.y * width + rand.x] = v;
         }
@@ -110,7 +100,6 @@ public:
             map_.at(1, 5, 5) = 1;
             map_.at(2, 10, 10) = 1;
         }
-
     // main entry
     void next(Turn t){
         Point new_head = snake_.new_head(t);
