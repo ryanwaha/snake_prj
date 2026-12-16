@@ -12,6 +12,8 @@ struct Point{
 
 enum class Turn{left = -1, straight = 0, right = 1};
 
+enum class Dir{right, down, left, up};
+
 struct GameConfig{
     int mapx, mapy;
     int cell_sz;

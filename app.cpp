@@ -4,18 +4,19 @@
 #include "types.h"
 
 #include "ai.cpp"
-    
 int main(){
-    GameConfig gc(20,20,30,120); 
-    GameState game(gc.mapx, gc.mapy);
+    GameConfig gc(20,20,20,120); 
+    std::vector<Point> init = {{5, 2}, {6, 2}, {7, 2}};
+    GameState game(20, 20, init, Dir::down);
+    std::cout <<"\ngood\n";
 
-    float d_tps = 120.0f;
+    float d_tps = 480.0f;
     float tps = d_tps;
     float interval = 1.0f / tps;
     float timer = 0.0f;
 
     Canva cnv(game, gc);
-    Button test(100, 100);
+    // Button test(100, 100);
     Turn turn = Turn::straight;
 
     while (!WindowShouldClose()) {
@@ -30,7 +31,7 @@ int main(){
         // case KEY_RIGHT:
         //     turn = Turn::right;
         //     break;
-        // }        
+        // }
         // tps = IsKeyDown(KEY_SPACE) ? 10.0f : d_tps; 
 
         
@@ -40,9 +41,9 @@ int main(){
             turn = next_move(game);
             switch (game.next(turn)){
                 case (0): break;
-                case (BODY): std::cout << "\nhit self\n"; goto end; 
-                case (WALL): std::cout << "\nhit wall\n"; goto end;
-                case (-1): std::cout << "\nout of range\n"; goto end;
+                case (1): std::cout << "\nout of range\n"; goto end;
+                case (2): std::cout << "\nhit self\n"; goto end; 
+                case (3): std::cout << "\nhit wall\n"; goto end;
             };
             turn = Turn::straight;
         }
@@ -57,7 +58,7 @@ int main(){
         EndDrawing();
     }
     end:
-    WaitTime(1.0);
+    WaitTime(1);
     CloseWindow();
     return 0; 
 }

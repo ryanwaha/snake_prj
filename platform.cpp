@@ -22,33 +22,22 @@ struct Canva{
 
     }
     void draw_game(){
-        int cnt = 0;
-        for (int i = 0; i < x; i++){
-            for (int j = 0; j < y; j++){
-                int dx = i * csz;
-                int dy = j * csz;
-                DrawRectangle(dx,dy,csz, csz, block_color[cnt]);
-                cnt = (cnt + 1) % 2;
-            }
-            cnt = (cnt + 1) % 2;
-        }
+        DrawRectangle(0, 0, x * csz, y * csz, BLACK);
+    
         int sz = csz - 6;
-        for (int i = 0; i < gs.map_.width; i++){
-            for (int j = 0; j < gs.map_.height; j++){
-                Color color;
-                switch (gs.map_.at(i, j)){
-                    case (0): continue;
-                    case (BODY): color = BLUE;     break; // body
-                    case (HEAD): color = GREEN;    break; // head
-                    case (TAIL): color = PURPLE;   break; // tail
-                    case (FOOD): color = RED;      break; // food 
-                    case (WALL): color = YELLOW;   break; // wall
-                }
-                int dx = i * csz + 3;
-                int dy = j * csz + 3;
-                DrawRectangle(dx, dy, sz, sz, color);
-            }
+        for (int i = 0; i < gs.map.size() ; i++){
+            Color color = BLACK;
+            if (gs.is_snake(i)) color = BLUE;
+             switch (gs.map[i]){
+                case (0): continue;
+                case (FOOD): color = RED;      break; 
+                case (WALL): color = YELLOW;   break;
+             }
+            Point p = gs.i2p(i);
+            DrawRectangle(p.x * csz + 3, p.y * csz + 3, sz, sz, color);
         }
+        Point head = gs.headp;
+        DrawRectangle(head.x * csz + 3, head.y * csz + 3, sz, sz, GREEN);
     }
 };
 
